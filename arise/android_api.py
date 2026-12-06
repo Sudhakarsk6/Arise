@@ -276,3 +276,13 @@ def open_notification_access_settings():
 
 def open_accessibility_settings():
     _open_settings("android.settings.ACCESSIBILITY_SETTINGS")
+
+
+def system_dark():
+    """True when the phone is in system dark mode (desktop: dark)."""
+    if not ANDROID:
+        return True
+    try:
+        return (_act().getResources().getConfiguration().uiMode & 0x30) == 0x20
+    except Exception:
+        return True

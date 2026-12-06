@@ -35,6 +35,7 @@ public class AriseListener extends NotificationListenerService {
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
+        logPosted(sbn);
         try {
             handle(sbn);
         } catch (Exception e) {
@@ -124,6 +125,21 @@ public class AriseListener extends NotificationListenerService {
         pending.put(key, r);
         handler.postDelayed(r, delay);
         log("timer started for " + sender + " (" + pkg + ")");
+    }
+
+    /** Counts notifications per app for the Home summary: stores only the time and the app package, never the text. */
+    private void logPosted(StatusBarNotification sbn) {
+        try {
+            String pkg = sbn.getPackageName();
+            Notification n = sbn.getNotification();
+            if (pkg.equals(getPackageName()) || sbn.isOngoing() || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+            File f = new File(getFilesDir(), "arise_notifs.jsonl");
+            if (f.length() > 200000) f.delete();
+            FileOutputStream o = new FileOutputStream(f, true);
+            o.write(("{\"t\":" + System.currentTimeMillis() + ",\"p\":\"" + pkg.replace("\"", "") + "\"}\n").getBytes("UTF-8"));
+            o.close();
+        } catch (Exception ignored) {
+        }
     }
 
     private JSONObject readConfig() {

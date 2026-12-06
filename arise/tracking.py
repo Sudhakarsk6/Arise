@@ -215,3 +215,135 @@ def export_csv(db):
     for r in db.q("SELECT * FROM money ORDER BY ts"):
         w.writerow([r["ts"], r["kind"], f"{r['cents'] // 100}.{r['cents'] % 100:02d}", r["category"], r["note"]])
     return buf.getvalue()
+
+
+# ------------------------------------------------------------------ tasks, progress, streaks (new dashboards)
+def add_task(db, title, due=None):
+    title = title.strip()
+    if not title:
+        raise ValueError("task name is empty")
+    due = due or today_str()
+    try:
+        date.fromisoformat(due)
+    except ValueError:
+        raise ValueError("due date must look like 2026-11-30")
+    return db.x("INSERT INTO tasks(title,due,created_at) VALUES(?,?,?)", (title[:80], due, now()))
+
+
+def set_task(db, tid, done, today=None):
+    db.x("UPDATE tasks SET done=?, done_day=? WHERE id=?", (1 if done else 0, today_str(today) if done else None, tid))
+
+
+def delete_task(db, tid):
+    db.x("DELETE FROM tasks WHERE id=?", (tid,))
+
+
+def pending_tasks(db, today=None, limit=None):
+    """Not done and due today or earlier (overdue tasks stay on the list)."""
+    rows = db.q("SELECT * FROM tasks WHERE done=0 AND due<=? ORDER BY due, id", (today_str(today),))
+    return rows[:limit] if limit else rows
+
+
+def todo_list(db, today=None, limit=12):
+    """Today's list: still-pending tasks (incl. overdue) first, then the ones finished today."""
+    t = today_str(today)
+    pend = db.q("SELECT * FROM tasks WHERE done=0 AND due<=? ORDER BY due, id", (t,))
+    done = db.q("SELECT * FROM tasks WHERE done=1 AND done_day=? ORDER BY id", (t,))
+    return (pend + done)[:limit]
+
+
+def daily_progress(db, today=None):
+    t = today_str(today)
+    tasks_done = db.one("SELECT COUNT(*) c FROM tasks WHERE done=1 AND done_day=?", (t,))["c"]
+    tasks_open = db.one("SELECT COUNT(*) c FROM tasks WHERE done=0 AND due<=?", (t,))["c"]
+    habits_total = db.one("SELECT COUNT(*) c FROM habits WHERE archived=0")["c"]
+    habits_done = db.one("SELECT COUNT(DISTINCT h.id) c FROM habits h JOIN habit_logs l ON l.habit_id=h.id "
+                         "WHERE h.archived=0 AND l.day=?", (t,))["c"]
+    total, done = tasks_done + tasks_open + habits_total, tasks_done + habits_done
+    return {"done": done, "total": total, "remaining": total - done, "pct": round(100.0 * done / total) if total else 0,
+            "tasks_done": tasks_done, "tasks_open": tasks_open, "habits_done": habits_done, "habits_total": habits_total}
+
+
+def _day_counts(db):
+    return {r["day"]: r["c"] for r in db.q("SELECT day, COUNT(*) c FROM habit_logs WHERE habit_id IN "
+                                           "(SELECT id FROM habits WHERE archived=0) GROUP BY day")}
+
+
+def overall_streak(db, today=None):
+    """Consecutive days with at least one habit completed. Alive if today is still empty but yesterday had one."""
+    days = {date.fromisoformat(d) for d in _day_counts(db)}
+    t = today or date.today()
+    d = t if t in days else t - timedelta(days=1)
+    cur = 0
+    while d in days:
+        cur += 1
+        d -= timedelta(days=1)
+    best, run, prev = 0, 0, None
+    for dd in sorted(days):
+        run = run + 1 if prev and (dd - prev).days == 1 else 1
+        best, prev = max(best, run), dd
+    return cur, best
+
+
+def habit_history(db, days=35, today=None):
+    """Completion fraction (0..1) for each of the last `days` days, oldest first."""
+    n = db.one("SELECT COUNT(*) c FROM habits WHERE archived=0")["c"]
+    counts, t = _day_counts(db), today or date.today()
+    out = []
+    for i in range(days - 1, -1, -1):
+        d = (t - timedelta(days=i)).isoformat()
+        out.append(min(1.0, counts.get(d, 0) / n) if n else 0.0)
+    return out
+
+
+def habit_series(db, period, today=None):
+    """[(label, percent)] - Day: last 14 days, Month: last 12 months, Year: last 5 years (average completion)."""
+    t = today or date.today()
+    n = db.one("SELECT COUNT(*) c FROM habits WHERE archived=0")["c"]
+    counts = _day_counts(db)
+    if period == "Day":
+        return [((t - timedelta(days=i)).strftime("%d %b"), 100.0 * min(1, counts.get((t - timedelta(days=i)).isoformat(), 0) / n) if n else 0.0)
+                for i in range(13, -1, -1)]
+    out = []
+    if period == "Month":
+        y, m = t.year, t.month
+        keys = []
+        for _ in range(12):
+            keys.append((y, m)); m -= 1
+            if m == 0: y, m = y - 1, 12
+        for y, m in reversed(keys):
+            first = date(y, m, 1)
+            last = min(t, (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)))
+            span = (last - first).days + 1
+            done = sum(c for d, c in counts.items() if d[:7] == f"{y:04d}-{m:02d}")
+            out.append((first.strftime("%b"), 100.0 * min(1, done / (n * span)) if n and span > 0 else 0.0))
+        return out
+    for y in range(t.year - 4, t.year + 1):
+        span = ((min(t, date(y, 12, 31)) - date(y, 1, 1)).days + 1)
+        done = sum(c for d, c in counts.items() if d[:4] == str(y))
+        out.append((str(y), 100.0 * min(1, done / (n * span)) if n and span > 0 else 0.0))
+    return out
+
+
+# ------------------------------------------------------------------ finance dashboard helpers
+CATEGORIES = ["Food", "Clothes", "Shopping", "Transport", "Other"]
+
+
+def category_breakdown(db, year, month):
+    """Expenses of the month grouped into the 5 headline categories (anything else counts as Other)."""
+    by = month_summary(db, year, month)["by_category"]
+    out = {c: 0 for c in CATEGORIES}
+    for name, cents in by.items():
+        key = next((c for c in CATEGORIES if c.lower() == name.strip().lower()), "Other")
+        out[key] += cents
+    return [(c, out[c]) for c in CATEGORIES]
+
+
+def total_balance(db):
+    r = db.one("SELECT COALESCE(SUM(CASE WHEN kind='income' THEN cents END),0) i, "
+               "COALESCE(SUM(CASE WHEN kind='expense' THEN cents END),0) e FROM money")
+    return r["i"] - r["e"]
+
+
+def recent_txns(db, n=5):
+    return db.q("SELECT * FROM money ORDER BY ts DESC, id DESC LIMIT ?", (n,))

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, symbol TEXT, direction
 CREATE TABLE IF NOT EXISTS paper_trades(id INTEGER PRIMARY KEY, ts TEXT, symbol TEXT, side TEXT,
   qty REAL, price REAL, price_ts TEXT);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts TEXT, event TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, title TEXT, due TEXT, done INTEGER DEFAULT 0, done_day TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT);
 """
 
@@ -39,6 +40,10 @@ class DB:
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        try:                                   # older databases: add the 'show on Home' flag
+            self.conn.execute("ALTER TABLE automations ADD COLUMN on_home INTEGER DEFAULT 1")
+        except sqlite3.OperationalError:
+            pass
         self.conn.commit()
 
     def q(self, sql, args=()):

@@ -10,18 +10,21 @@ from kivy.metrics import dp
 from kivy.properties import BooleanProperty, ListProperty, NumericProperty, ObjectProperty, StringProperty
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.button import Button
+from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 
-ACCENT = (0.349, 0.761, 0.596, 1)      # #59c298
-SOFT = (0.55, 0.90, 0.75, 1)
-MUTED = (0.52, 0.56, 0.54, 1)
-RED = (0.90, 0.35, 0.40, 1)
+from . import theme as T
+
+ACCENT = T.ACC             # #59c298 in dark mode
+SOFT = T.CHIPTXT
+MUTED = T.MUT
+RED = T.RED
 LOGO_CYAN = (0.10, 0.78, 0.90, 1)
-NAV_BG = (0.015, 0.015, 0.015, 1)
+NAV_BG = T.NAVBG
 
 SEGS = {"auto": [("scripts", "Scripts"), ("rules", "Rules"), ("focus", "Focus"), ("reply", "Reply")],
-        "track": [("health", "Health"), ("habits", "Habits"), ("money", "Money")],
-        "fin": [("watch", "Watchlist"), ("test", "Backtest"), ("paper", "Paper")]}
+        "fin": [("home", "Overview"), ("manage", "Add"), ("watch", "Markets"), ("test", "Backtest"), ("paper", "Paper")]}
 
 
 def draw_icon(kind, cx, cy, size, color, bg=NAV_BG):
@@ -84,6 +87,49 @@ def draw_icon(kind, cx, cy, size, color, bg=NAV_BG):
         Line(circle=(*P(12, 12), 9 * s), width=w); L((7.5, 12.5), (10.5, 15.5), (16.5, 9))
     elif kind == "mail":
         Line(rectangle=(*P(3, 18), 18 * s, 12 * s), width=w); L((3, 6), (12, 13), (21, 6))
+    elif kind == "user":
+        Line(circle=(*P(12, 8), 4 * s), width=w); Line(circle=(*P(12, 20), 8 * s, -90, 90), width=w, cap="round")
+    elif kind == "flame":
+        L((12, 3), (17, 10), (17, 16), (12, 21), (7, 16), (7, 10), (10, 8), (12, 3))
+    elif kind == "tick":
+        L((6, 12.5), (10, 16.5), (18, 7.5))
+    elif kind == "list":
+        L((9, 6), (20, 6)); L((9, 12), (20, 12)); L((9, 18), (20, 18))
+        for yy in (6, 12, 18):
+            Ellipse(pos=(P(5, yy)[0] - 1.3 * s, P(5, yy)[1] - 1.3 * s), size=(2.6 * s, 2.6 * s))
+    elif kind == "down":
+        L((12, 4), (12, 15)); L((7, 11), (12, 16), (17, 11)); L((4, 20), (20, 20))
+    elif kind == "wallet":
+        Line(rounded_rectangle=(*P(3, 19), 18 * s, 13 * s, 3 * s), width=w); L((15, 12), (18, 12))
+    elif kind == "finger":
+        Line(circle=(*P(12, 12), 6 * s, -90, 90), width=w, cap="round"); L((18, 12), (18, 14)); L((6, 12), (6, 13))
+        Line(circle=(*P(12, 13), 3 * s, -90, 90), width=w, cap="round"); L((9, 20), (9, 13)); L((15, 13), (16, 20)); L((12, 13), (12, 17))
+    elif kind == "face":
+        L((4, 8), (4, 6), (6, 4), (8, 4)); L((16, 4), (18, 4), (20, 6), (20, 8)); L((20, 16), (20, 18), (18, 20), (16, 20)); L((8, 20), (6, 20), (4, 18), (4, 16))
+        L((9, 10), (9, 11.5)); L((15, 10), (15, 11.5)); L((9.5, 15), (12, 16.3), (14.5, 15))
+    elif kind == "keypad":
+        for gx, gy in ((6, 6), (12, 6), (18, 6), (6, 12), (12, 12), (18, 12), (12, 18)):
+            Ellipse(pos=(P(gx, gy)[0] - 1.5 * s, P(gx, gy)[1] - 1.5 * s), size=(3 * s, 3 * s))
+    elif kind == "upload":
+        L((12, 16), (12, 4)); L((7, 9), (12, 4), (17, 9)); L((4, 20), (20, 20))
+    elif kind == "play":
+        L((8, 5), (19, 12), (8, 19), (8, 5))
+    elif kind == "warn":
+        L((12, 3), (22, 21), (2, 21), (12, 3)); L((12, 10), (12, 15)); L((12, 18), (12, 18.3))
+    elif kind == "ytube":
+        Line(rounded_rectangle=(*P(3, 18), 18 * s, 12 * s, 4 * s), width=w); L((10, 9.5), (14.5, 12), (10, 14.5), (10, 9.5))
+    elif kind == "cam":
+        Line(rounded_rectangle=(*P(4, 20), 16 * s, 16 * s, 5 * s), width=w); Line(circle=(*P(12, 12), 3.5 * s), width=w)
+    elif kind == "chat":
+        L((4, 5), (20, 5), (20, 16), (9, 16), (4, 20), (4, 5))
+    elif kind == "cloud":
+        L((6, 18), (5, 16), (5.5, 13.5), (8, 12), (9, 9), (12, 7), (15, 8), (16.5, 10.5), (18, 11), (20, 13), (19.5, 16), (17, 18), (6, 18))
+    elif kind == "music":
+        L((9, 18), (9, 6), (19, 4), (19, 16)); Line(circle=(*P(7, 18), 2 * s), width=w); Line(circle=(*P(17, 16), 2 * s), width=w)
+    elif kind == "pin":
+        Line(circle=(*P(12, 10), 6 * s, -90, 90), width=w, cap="round"); L((6, 10), (12, 21), (18, 10)); Line(circle=(*P(12, 10), 2.4 * s), width=w)
+    elif kind == "plus":
+        L((12, 5), (12, 19)); L((5, 12), (19, 12))
 
 
 class Icon(Widget):
@@ -127,7 +173,7 @@ class Toggle(ButtonBehavior, Widget):
 
     def draw(self, *_):
         self.canvas.clear()
-        k, off = self.knob, (0.19, 0.21, 0.20)
+        k, off = self.knob, T.TOGGLEOFF[:3]
         with self.canvas:
             Color(*[off[i] + (ACCENT[i] - off[i]) * k for i in range(3)], 1)
             RoundedRectangle(pos=self.pos, size=self.size, radius=[self.height / 2])
@@ -147,7 +193,7 @@ class Bar(Widget):
     def draw(self, *_):
         self.canvas.clear()
         with self.canvas:
-            Color(0.12, 0.14, 0.13, 1)
+            Color(*T.TRACK)
             RoundedRectangle(pos=self.pos, size=self.size, radius=[self.height / 2])
             if self.value > 0.01:
                 Color(*self.color)
@@ -157,21 +203,23 @@ class Bar(Widget):
 
 class Ring(Widget):
     value = NumericProperty(0)
+    color = ListProperty(list(ACCENT))
+    thick = NumericProperty(11)
 
     def __init__(self, **kw):
         super().__init__(**kw)
-        self.bind(pos=self.redraw, size=self.redraw, value=self.redraw)
+        self.bind(pos=self.redraw, size=self.redraw, value=self.redraw, color=self.redraw, thick=self.redraw)
 
     def redraw(self, *_):
         self.canvas.clear()
         cx, cy = self.center
-        r = min(self.size) / 2 - dp(12)
+        r = min(self.size) / 2 - dp(self.thick) / 2 - dp(1)
         with self.canvas:
-            Color(0.12, 0.14, 0.13, 1)
-            Line(circle=(cx, cy, r), width=dp(11))
-            Color(*ACCENT)
+            Color(*T.TRACK)
+            Line(circle=(cx, cy, r), width=dp(self.thick))
+            Color(*self.color)
             if self.value > 0.005:
-                Line(circle=(cx, cy, r, 0, 360 * min(self.value, 1)), width=dp(11), cap="round")
+                Line(circle=(cx, cy, r, 0, 360 * min(self.value, 1)), width=dp(self.thick), cap="round")
 
 
 class MicButton(ButtonBehavior, Widget):
@@ -198,7 +246,7 @@ class MicButton(ButtonBehavior, Widget):
             Ellipse(pos=(cx - r * 1.32, cy - r * 1.32), size=(r * 2.64, r * 2.64))
             Color(*ACCENT)
             Ellipse(pos=(cx - r, cy - r), size=(2 * r, 2 * r))
-            draw_icon("voice", cx, cy, r, (0, 0, 0, 1), bg=ACCENT)
+            draw_icon("voice", cx, cy, r, T.ONACC, bg=ACCENT)
 
 
 class Backdrop(Widget):
@@ -319,20 +367,23 @@ class Chart(Widget):
             if vmax == vmin:
                 vmax, vmin = vmax + 1, vmin - (1 if self.kind == "line" else 0)
             Y = lambda v: y0 + (v - vmin) / (vmax - vmin) * h
-            Color(1, 1, 1, 0.06)
+            Color(*T.LINE)
             for i in range(4):
                 Line(points=[x0, y0 + h * i / 3, x0 + w, y0 + h * i / 3], width=1)
             n = max(len(s) for s in self.series)
-            cols = list(self.colors) or [ACCENT, (0.55, 0.6, 0.58, 1)]
+            cols = list(self.colors) or [ACCENT, T.MUT]
             if self.kind == "bar":
-                slot = w / n
-                bw = slot * 0.62
-                for i, v in enumerate(self.series[0]):
-                    if v is None:
-                        continue
-                    base, top = Y(0), Y(v)
-                    Color(*(cols[0] if v >= 0 else RED), 1 if i != self.sel else 0.7)
-                    Rectangle(pos=(x0 + i * slot + (slot - bw) / 2, min(base, top)), size=(bw, max(abs(top - base), dp(1.5))))
+                slot, k = w / n, len(self.series)
+                bw = slot * 0.7 / k
+                for si, ser in enumerate(self.series):
+                    for i, v in enumerate(ser):
+                        if v is None:
+                            continue
+                        base, top = Y(0), Y(v)
+                        col = cols[si % len(cols)] if (k > 1 or v >= 0) else RED
+                        Color(*col[:3], 1 if i != self.sel else 0.7)
+                        Rectangle(pos=(x0 + i * slot + (slot - bw * k) / 2 + si * bw, min(base, top)),
+                                  size=(bw * 0.92, max(abs(top - base), dp(1.5))))
             else:
                 for si, s in enumerate(self.series):
                     Color(*cols[si % len(cols)])
@@ -353,12 +404,12 @@ class Chart(Widget):
                 self._text(str(self.labels[-1])[-5:], x0 + w, self.y + dp(3), align="right")
             if 0 <= self.sel < n:
                 sx = x0 + (self.sel + 0.5) * w / n if self.kind == "bar" else x0 + self.sel * w / max(n - 1, 1)
-                Color(1, 1, 1, 0.35)
+                Color(*T.TXT[:3], 0.35)
                 Line(points=[sx, y0, sx, y0 + h], width=1)
                 parts = [self._fmt(s[self.sel]) for s in self.series if self.sel < len(s) and s[self.sel] is not None]
                 lab = str(self.labels[self.sel]) if self.sel < len(self.labels) else ""
                 self._text(f"{lab}   {' / '.join(parts) if parts else 'unavailable'} {self.unit}".strip(),
-                           x0, self.top - dp(18), color=(1, 1, 1, 1), size=12)
+                           x0, self.top - dp(18), color=T.TXT, size=12)
 
     def _pick(self, touch):
         x0, _, w, _ = self._geom()
@@ -419,3 +470,187 @@ class ScriptCard(BoxLayout):
     run_cb = ObjectProperty(None, allownone=True)
     hist_cb = ObjectProperty(None, allownone=True)
     open_cb = ObjectProperty(None, allownone=True)
+
+
+class Donut(Widget):
+    """Spending donut. parts = fractions (any scale), colors = one rgba per part."""
+    parts = ListProperty([])
+    colors = ListProperty([])
+    hole = NumericProperty(0.62)
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.bind(pos=self.draw, size=self.draw, parts=self.draw, colors=self.draw, hole=self.draw)
+
+    def draw(self, *_):
+        self.canvas.clear()
+        cx, cy = self.center
+        r = min(self.size) / 2 - dp(2)
+        total = sum(self.parts)
+        with self.canvas:
+            if total <= 0:
+                Color(*T.TRACK)
+                Ellipse(pos=(cx - r, cy - r), size=(2 * r, 2 * r))
+            else:
+                a = 0
+                for f, c in zip(self.parts, self.colors):
+                    if f <= 0:
+                        continue
+                    ang = 360 * f / total
+                    Color(*c)
+                    Ellipse(pos=(cx - r, cy - r), size=(2 * r, 2 * r), angle_start=a, angle_end=a + ang)
+                    a += ang
+            hr = r * self.hole
+            Color(*T.CARD)
+            Ellipse(pos=(cx - hr, cy - hr), size=(2 * hr, 2 * hr))
+
+
+class HeatGrid(Widget):
+    """Completion history: one rounded cell per day, brighter = more completed."""
+    values = ListProperty([])
+    cols = NumericProperty(7)
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.bind(pos=self.draw, size=self.draw, values=self.draw, cols=self.draw)
+
+    def draw(self, *_):
+        self.canvas.clear()
+        n, cols, gap = len(self.values), int(self.cols), dp(6)
+        if not n or self.width <= 0:
+            return
+        rows = -(-n // cols)
+        cw = (self.width - gap * (cols - 1)) / cols
+        ch = min(dp(22), (self.height - gap * (rows - 1)) / rows)
+        with self.canvas:
+            for i, v in enumerate(self.values):
+                v = max(0.0, min(1.0, v))
+                Color(*[T.TRACK[k] + (T.ACC[k] - T.TRACK[k]) * v for k in range(3)], 1)
+                RoundedRectangle(pos=(self.x + (i % cols) * (cw + gap), self.top - (i // cols + 1) * ch - (i // cols) * gap),
+                                 size=(cw, ch), radius=[dp(5)])
+
+
+class CheckBubble(ButtonBehavior, Widget):
+    """Round tick box. Set .callback = fn(done) to react to taps."""
+    done = BooleanProperty(False)
+    callback = ObjectProperty(None, allownone=True)
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.bind(pos=self.draw, size=self.draw, done=self.draw)
+
+    def draw(self, *_):
+        self.canvas.clear()
+        cx, cy, r = *self.center, min(self.size) / 2 - dp(4)
+        with self.canvas:
+            if self.done:
+                Color(*T.ACC)
+                Ellipse(pos=(cx - r, cy - r), size=(2 * r, 2 * r))
+                draw_icon("tick", cx, cy, r * 1.15, T.ONACC)
+            else:
+                Color(*T.MUT)
+                Line(circle=(cx, cy, r), width=dp(1.5))
+
+    def on_release(self):
+        self.done = not self.done
+        if self.callback:
+            self.callback(self.done)
+
+
+class RoundIcon(ButtonBehavior, Widget):
+    """Big round button used for PIN / Fingerprint / Face lock."""
+    kind = StringProperty("keypad")
+    active = BooleanProperty(False)
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.bind(pos=self.draw, size=self.draw, kind=self.draw, active=self.draw)
+
+    def draw(self, *_):
+        self.canvas.clear()
+        cx, cy, r = *self.center, min(self.size) / 2 - dp(2)
+        with self.canvas:
+            Color(*(T.OKBG if self.active else T.CARD))
+            Ellipse(pos=(cx - r, cy - r), size=(2 * r, 2 * r))
+            Color(*(T.ACC if self.active else (*T.MUT[:3], 0.45)))
+            Line(circle=(cx, cy, r), width=dp(2 if self.active else 1))
+            draw_icon(self.kind, cx, cy, r * 0.9, T.ACC if self.active else T.TXT)
+
+
+class ScriptTile(ButtonBehavior, BoxLayout):
+    icon = StringProperty("bolt")
+    title = StringProperty("")
+    plus = BooleanProperty(False)
+
+
+class QuickTile(ButtonBehavior, BoxLayout):
+    icon = StringProperty("bolt")
+    title = StringProperty("")
+    sub = StringProperty("")
+
+
+class StatePill(Label):
+    """Small outlined status label (WORKING / FAILED ...)."""
+    tone = ListProperty([1, 1, 1, 1])
+
+    def __init__(self, **kw):
+        kw.setdefault("size_hint", (None, None))
+        kw.setdefault("font_size", dp(10))
+        kw.setdefault("bold", True)
+        super().__init__(**kw)
+        self.color = self.tone
+        self.bind(texture_size=self._fit, pos=self._draw, size=self._draw, tone=self._tone)
+
+    def _fit(self, *_):
+        self.size = (self.texture_size[0] + dp(18), dp(22))
+
+    def _tone(self, *_):
+        self.color = self.tone
+        self._draw()
+
+    def _draw(self, *_):
+        self.canvas.before.clear()
+        with self.canvas.before:
+            Color(*self.tone)
+            Line(rounded_rectangle=(self.x, self.y, self.width, self.height, dp(11)), width=dp(1))
+
+
+class DotRow(Widget):
+    """Last-7-days dots for a habit."""
+    values = ListProperty([])
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.bind(pos=self.draw, size=self.draw, values=self.draw)
+
+    def draw(self, *_):
+        self.canvas.clear()
+        r, gap = dp(4), dp(6)
+        with self.canvas:
+            for i, v in enumerate(self.values):
+                Color(*(T.ACC if v else T.TRACK))
+                Ellipse(pos=(self.x + i * (2 * r + gap), self.center_y - r), size=(2 * r, 2 * r))
+
+
+class ColorDot(Widget):
+    color = ListProperty([1, 1, 1, 1])
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.bind(pos=self.draw, size=self.draw, color=self.draw)
+
+    def draw(self, *_):
+        self.canvas.clear()
+        r = min(dp(6), min(self.size) / 2)
+        with self.canvas:
+            Color(*self.color)
+            Ellipse(pos=(self.center_x - r, self.center_y - r), size=(2 * r, 2 * r))
+
+
+class LinkRow(ButtonBehavior, BoxLayout):
+    url = StringProperty("")
+
+
+class Btn(Button):
+    """Rounded filled button; `bg` is its fill colour (the KV rule <Btn> draws it)."""
+    bg = ListProperty(list(T.ACC))

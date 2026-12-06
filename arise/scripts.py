@@ -7,7 +7,7 @@ from .db import now
 from .net import RateLimiter, get_text
 
 CATEGORIES = ["General", "Productivity", "Health", "Finance", "Files", "Social", "Other"]
-ICONS = ["bolt", "star", "bell", "file", "heart", "chart", "globe", "check", "mail"]
+ICONS = ["bolt", "star", "bell", "file", "heart", "chart", "globe", "check", "mail", "ytube", "cam", "chat", "cloud", "music", "pin"]
 TEMPLATE = '''# name: Hello Arise
 # description: Example script - shows a notification and returns a message.
 # permissions: notify
@@ -198,15 +198,15 @@ class Scripts:
         return "\n".join(lines)
 
     # ------------------------------------------------------------ lifecycle
-    def import_source(self, filename, source):
+    def import_source(self, filename, source, on_home=1):
         source, notes = prepare(source)
         name = re.sub(r"\.py$", "", filename.replace("\\", "/").split("/")[-1]) or "script"
         rep = self.analyse(source, name)
         rep["notes"] = notes
         m = rep["meta"]
-        aid = self.db.x("INSERT INTO automations(title,description,category,icon,enabled,created_at) VALUES(?,?,?,?,0,?)",
+        aid = self.db.x("INSERT INTO automations(title,description,category,icon,enabled,created_at,on_home) VALUES(?,?,?,?,0,?,?)",
                         (m["name"], m["description"], m["category"] if m["category"] in CATEGORIES else "General",
-                         "bolt", now()))
+                         "bolt", now(), 1 if on_home else 0))
         vid = self._add_version(aid, source, rep)
         self.db.audit("script_import", f"{m['name']} v1 ok={rep['ok']}")
         return {"id": aid, "version_id": vid, "report": rep, "text": self.format_report(rep)}
@@ -273,6 +273,37 @@ class Scripts:
     def list(self):
         return self.db.q("SELECT a.*, v.n AS active_n FROM automations a LEFT JOIN versions v "
                          "ON v.id=a.active_version_id ORDER BY a.id")
+
+    def set_on_home(self, aid, on_home, title=None, icon=None):
+        a = self.get(aid)
+        self.db.x("UPDATE automations SET on_home=?, title=COALESCE(?,title), icon=COALESCE(?,icon) WHERE id=?",
+                  (1 if on_home else 0, (title or "").strip()[:60] or None, icon, aid))
+        self.db.audit("script_home" if on_home else "script_unhome", a["title"])
+
+    def stats(self):
+        """Counts for the analytics panel: created, working (enabled + last run ok), failed, on Home."""
+        autos = self.list()
+        working = failed = 0
+        for a in autos:
+            last = self.last_run(a["id"])
+            lat = self.latest_version(a["id"])
+            if last and last["status"] == "failed" or (not a["enabled"] and lat and lat["status"] == "failed"):
+                failed += 1
+            elif a["enabled"]:
+                working += 1
+        return {"created": len(autos), "working": working, "failed": failed, "on_home": sum(1 for a in autos if a["on_home"])}
+
+    def script_state(self, a):
+        """('WORKING'|'FAILED'|'PENDING', last run row or None) for one automation row."""
+        last = self.last_run(a["id"])
+        lat = self.latest_version(a["id"])
+        if last and last["status"] == "failed" or (not a["enabled"] and lat and lat["status"] == "failed"):
+            return "FAILED", last
+        return ("WORKING" if a["enabled"] else "PENDING"), last
+
+    def recent_runs(self, n=6):
+        return self.db.q("SELECT r.*, a.title FROM runs r JOIN automations a ON a.id=r.automation_id "
+                         "WHERE r.status!='running' ORDER BY r.id DESC LIMIT ?", (n,))
 
     def get(self, aid):
         a = self.db.one("SELECT * FROM automations WHERE id=?", (aid,))
