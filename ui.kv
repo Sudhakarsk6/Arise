@@ -1,8 +1,9 @@
 #:import FadeTransition kivy.uix.screenmanager.FadeTransition
 #:import dp kivy.metrics.dp
+#:import T arise.theme
 
 <Lbl@Label>:
-    color: .93, .94, .98, 1
+    color: T.TXT
     size_hint_y: None
     text_size: self.width, None
     height: self.texture_size[1] + dp(4)
@@ -10,11 +11,11 @@
     font_size: dp(15)
 
 <Muted@Lbl>:
-    color: .52, .56, .54, 1
+    color: T.MUT
     font_size: dp(13)
 
 <Mono@Lbl>:
-    color: .70, .78, .74, 1
+    color: T.MONO
     font_name: 'RobotoMono-Regular'
     font_size: dp(11)
 
@@ -31,7 +32,7 @@
     markup: True
     halign: 'center'
     valign: 'middle'
-    color: .93, .94, .98, 1
+    color: T.TXT
 
 <Card@BoxLayout>:
     orientation: 'vertical'
@@ -41,19 +42,19 @@
     height: self.minimum_height
     canvas.before:
         Color:
-            rgba: .062, .068, .066, 1
+            rgba: T.CARD
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [dp(20)]
         Color:
-            rgba: 1, 1, 1, .06
+            rgba: T.LINE
         Line:
             rounded_rectangle: (self.x, self.y, self.width, self.height, dp(20))
             width: 1
 
-<Btn@Button>:
-    bg: .349, .761, .596, 1
+<Btn>:
+    bg: T.ACC
     size_hint_y: None
     height: dp(50)
     background_normal: ''
@@ -61,7 +62,7 @@
     background_color: 0, 0, 0, 0
     bold: True
     font_size: dp(15)
-    color: 0, 0, 0, 1
+    color: T.ONACC
     canvas.before:
         Color:
             rgba: self.bg
@@ -77,11 +78,11 @@
             radius: [dp(14)]
 
 <Ghost@Btn>:
-    bg: .12, .135, .13, 1
-    color: 1, 1, 1, 1
+    bg: T.GHOST
+    color: T.TXT
 
 <Danger@Btn>:
-    bg: .75, .22, .30, 1
+    bg: T.DANGER
     color: 1, 1, 1, 1
 
 <Chip@Button>:
@@ -89,12 +90,12 @@
     background_down: ''
     background_color: 0, 0, 0, 0
     font_size: dp(13)
-    color: .55, .90, .75, 1
+    color: T.CHIPTXT
     size_hint_y: None
     height: dp(36)
     canvas.before:
         Color:
-            rgba: .05, .15, .11, 1
+            rgba: T.CHIP
         RoundedRectangle:
             pos: self.pos
             size: self.size
@@ -107,12 +108,12 @@
     background_normal: ''
     background_down: ''
     background_color: 0, 0, 0, 0
-    color: (0, 0, 0, 1) if self.active else (.75, .80, .78, 1)
+    color: T.ONACC if self.active else (T.SOFT)
     bold: self.active
     font_size: dp(13)
     canvas.before:
         Color:
-            rgba: (.349, .761, .596, 1) if self.active else (.1, .115, .11, 1)
+            rgba: (T.ACC) if self.active else (T.SEGOFF)
         RoundedRectangle:
             pos: self.pos
             size: self.size
@@ -123,13 +124,13 @@
     height: dp(48)
     multiline: False
     write_tab: False
-    background_normal: 'assets/field_bg.png'
-    background_active: 'assets/field_bg_active.png'
+    background_normal: T.FIELD_IMG
+    background_active: T.FIELD_IMG_ACTIVE
     border: (22, 22, 22, 22)
-    background_color: 1, 1, 1, 1
-    foreground_color: 1, 1, 1, 1
-    hint_text_color: .45, .47, .58, 1
-    cursor_color: .349, .761, .596, 1
+    background_color: T.TXT
+    foreground_color: T.TXT
+    hint_text_color: T.HINT
+    cursor_color: T.ACC
     font_size: dp(15)
     padding: [dp(14), dp(14)]
 
@@ -142,10 +143,10 @@
     font_size: dp(12)
     background_normal: ''
     background_active: ''
-    background_color: .035, .04, .04, 1
-    foreground_color: .80, .95, .88, 1
-    hint_text_color: .35, .4, .38, 1
-    cursor_color: .349, .761, .596, 1
+    background_color: T.CODEBG
+    foreground_color: T.CODEFG
+    hint_text_color: T.MUT
+    cursor_color: T.ACC
     padding: [dp(10), dp(10)]
 
 <Pick@Spinner>:
@@ -153,10 +154,10 @@
     height: dp(48)
     background_normal: ''
     background_color: 0, 0, 0, 0
-    color: 1, 1, 1, 1
+    color: T.TXT
     canvas.before:
         Color:
-            rgba: .086, .098, .094, 1
+            rgba: T.FIELD
         RoundedRectangle:
             pos: self.pos
             size: self.size
@@ -208,13 +209,13 @@
     spacing: dp(8)
     canvas.before:
         Color:
-            rgba: .062, .068, .066, 1
+            rgba: T.CARD
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [dp(20)]
         Color:
-            rgba: 1, 1, 1, .06
+            rgba: T.LINE
         Line:
             rounded_rectangle: (self.x, self.y, self.width, self.height, dp(20))
             width: 1
@@ -224,7 +225,7 @@
         spacing: dp(12)
         Icon:
             kind: root.icon
-            color: .349, .761, .596, 1
+            color: T.ACC
             size_hint: None, None
             size: dp(30), dp(30)
             pos_hint: {'center_y': .5}
@@ -241,7 +242,7 @@
             Label:
                 text: root.desc
                 font_size: dp(12)
-                color: .52, .56, .54, 1
+                color: T.MUT
                 halign: 'left'
                 valign: 'middle'
                 text_size: self.size
@@ -278,69 +279,427 @@
             text: 'Open'
             on_release: root.open_cb(root) if root.open_cb else None
 
+<Tag@Label>:
+    size_hint: None, None
+    size: self.texture_size[0] + dp(18), dp(20)
+    font_size: dp(10)
+    bold: True
+    color: T.ONACC
+    canvas.before:
+        Color:
+            rgba: T.ACC
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10)]
+
+<Pill@Label>:
+    size_hint: None, None
+    size: self.texture_size[0] + dp(22), dp(32)
+    font_size: dp(12)
+    bold: True
+    color: T.CHIPTXT
+    canvas.before:
+        Color:
+            rgba: T.CHIP
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(16)]
+
+<Avatar@Button>:
+    text: 'SK'
+    bold: True
+    size_hint: None, None
+    size: dp(44), dp(44)
+    background_normal: ''
+    background_down: ''
+    background_color: 0, 0, 0, 0
+    color: T.ONACC
+    canvas.before:
+        Color:
+            rgba: T.ACC
+        Ellipse:
+            pos: self.pos
+            size: self.size
+
+<ScriptTile>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: dp(98)
+    spacing: dp(6)
+    AnchorLayout:
+        size_hint_y: None
+        height: dp(68)
+        FloatLayout:
+            size_hint: None, None
+            size: dp(68), dp(68)
+            canvas.before:
+                Color:
+                    rgba: T.CARD
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(20)]
+                Color:
+                    rgba: T.ACC if root.plus else T.LINE
+                Line:
+                    rounded_rectangle: (self.x, self.y, self.width, self.height, dp(20))
+                    width: 1.2
+            Icon:
+                kind: root.icon
+                color: T.ACC
+                size_hint: None, None
+                size: dp(28), dp(28)
+                pos_hint: {'center_x': .5, 'center_y': .5}
+    Label:
+        text: root.title
+        font_size: dp(11)
+        color: T.SOFT
+        size_hint_y: None
+        height: dp(18)
+        shorten: True
+        text_size: self.width, None
+        halign: 'center'
+
+<QuickTile>:
+    orientation: 'vertical'
+    padding: dp(12)
+    spacing: dp(2)
+    size_hint_y: None
+    height: dp(98)
+    canvas.before:
+        Color:
+            rgba: T.CARD
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(18)]
+        Color:
+            rgba: T.LINE
+        Line:
+            rounded_rectangle: (self.x, self.y, self.width, self.height, dp(18))
+            width: 1
+    Icon:
+        kind: root.icon
+        color: T.ACC
+        size_hint: None, None
+        size: dp(26), dp(26)
+    Widget:
+    Label:
+        text: root.title
+        bold: True
+        font_size: dp(12)
+        color: T.TXT
+        size_hint_y: None
+        height: dp(18)
+        text_size: self.width, None
+        halign: 'left'
+        shorten: True
+    Label:
+        text: root.sub
+        font_size: dp(10)
+        color: T.MUT
+        size_hint_y: None
+        height: dp(14)
+        text_size: self.width, None
+        halign: 'left'
+        shorten: True
+
+<HomeAddCard@Card>:
+    canvas.before:
+        Color:
+            rgba: T.OKBG
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(18)]
+        Color:
+            rgba: T.ACC
+        Line:
+            rounded_rectangle: (self.x, self.y, self.width, self.height, dp(18))
+            width: 1.2
+    Label:
+        text: 'Ran correctly'
+        bold: True
+        color: T.ACC
+        font_size: dp(15)
+        size_hint_y: None
+        height: dp(22)
+        text_size: self.width, None
+        halign: 'left'
+    Muted:
+        text: 'Create an icon for this script on Home?'
+        color: T.SOFT
+    BoxLayout:
+        size_hint_y: None
+        height: dp(46)
+        spacing: dp(8)
+        Field:
+            id: name
+            hint_text: 'Icon name'
+        Btn:
+            text: 'Add to Home'
+            size_hint_x: None
+            width: dp(120)
+            on_release: app.sc_add_home(name.text)
+
 <SplashScreen>:
     name: 'splash'
     canvas.before:
         Color:
-            rgba: 1, 1, 1, 1
+            rgba: T.SPLASH
         Rectangle:
             pos: self.pos
             size: self.size
     FloatLayout:
-        SpinnerRing:
-            id: ring
-            size_hint: None, None
-            size: dp(270), dp(270)
-            pos_hint: {'center_x': .5, 'center_y': .5}
+        id: splash_box
         Image:
             id: logo
             source: root.logo_source
             fit_mode: 'contain'
             size_hint: None, None
-            size: dp(130), dp(220)
-            pos_hint: {'center_x': .5, 'center_y': .5}
+            size: dp(190), dp(330)
+            pos_hint: {'center_x': .5, 'center_y': .55}
+        Label:
+            id: sp_title
+            text: 'Hello, Welcome Back!'
+            font_size: dp(26)
+            bold: True
+            color: T.TXT
+            size_hint: None, None
+            size: dp(340), dp(40)
+            pos_hint: {'center_x': .5, 'y': .13}
+        Label:
+            id: sp_sub
+            text: 'Hi SK, welcome to the tech world'
+            font_size: dp(15)
+            color: .93, .96, .94, 1
+            size_hint: None, None
+            size: dp(340), dp(26)
+            pos_hint: {'center_x': .5, 'y': .09}
 
 <LockScreen>:
     name: 'lock'
-    FloatLayout:
-        Backdrop:
+    show_info: True
+    canvas.before:
+        Color:
+            rgba: T.BG
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    ScrollView:
+        do_scroll_x: False
+        bar_width: dp(2)
         BoxLayout:
             orientation: 'vertical'
-            padding: max(dp(32), (self.width - dp(400)) / 2), dp(32)
-            spacing: dp(12)
-            Widget:
-            Label:
-                id: logo
-                text: 'ARISE'
-                font_size: dp(40)
-                bold: True
-                color: .349, .761, .596, 1
-                size_hint_y: None
-                height: dp(64)
+            size_hint_y: None
+            height: max(self.minimum_height, root.height)
+            padding: max(dp(24), (self.width - dp(420)) / 2), dp(44), max(dp(24), (self.width - dp(420)) / 2), dp(26)
+            spacing: dp(6)
             Muted:
-                id: title
-                halign: 'center'
+                id: lk_greet
+            Title:
+                id: lk_hi
+                text: 'Hi SK'
+            Label:
+                id: lk_time
+                markup: True
+                text: '--:--:--'
+                font_size: dp(54)
+                bold: True
+                color: T.TXT
+                size_hint_y: None
+                height: dp(68)
+                text_size: self.width, None
+                halign: 'left'
+                valign: 'middle'
+            Lbl:
+                id: lk_date
+                color: T.SOFT
+            BoxLayout:
+                size_hint_y: None
+                height: dp(26)
+                spacing: dp(8)
+                Icon:
+                    kind: 'pin'
+                    color: T.ACC
+                    size_hint: None, None
+                    size: dp(20), dp(20)
+                    pos_hint: {'center_y': .5}
+                Label:
+                    id: lk_loc
+                    text: ''
+                    font_size: dp(14)
+                    color: T.SOFT
+                    text_size: self.width, None
+                    halign: 'left'
+                    valign: 'middle'
+                    shorten: True
+                Tag:
+                    id: lk_live
+                    text: 'LIVE'
+                    pos_hint: {'center_y': .5}
+            BoxLayout:
+                id: lk_info
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height if root.show_info else 0
+                opacity: 1 if root.show_info else 0
+                spacing: dp(8)
+                Card:
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(56)
+                        spacing: dp(12)
+                        Icon:
+                            kind: 'cloud'
+                            color: T.ACC
+                            size_hint: None, None
+                            size: dp(40), dp(40)
+                            pos_hint: {'center_y': .5}
+                        BoxLayout:
+                            orientation: 'vertical'
+                            Label:
+                                id: lk_temp
+                                text: '--'
+                                font_size: dp(32)
+                                bold: True
+                                color: T.TXT
+                                text_size: self.width, None
+                                halign: 'left'
+                                size_hint_y: None
+                                height: dp(38)
+                            Muted:
+                                id: lk_cond
+                    GridLayout:
+                        cols: 3
+                        size_hint_y: None
+                        height: dp(76)
+                        Label:
+                            id: lk_w1
+                            markup: True
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'top'
+                        Label:
+                            id: lk_w2
+                            markup: True
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'top'
+                        Label:
+                            id: lk_w3
+                            markup: True
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'top'
+                        Label:
+                            id: lk_w4
+                            markup: True
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'top'
+                        Label:
+                            id: lk_w5
+                            markup: True
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'top'
+                        Label:
+                            id: lk_w6
+                            markup: True
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'top'
+                    Muted:
+                        id: lk_sun
+                        font_size: dp(10)
+                Card:
+                    Muted:
+                        text: 'Latest tech news'
+                        font_size: dp(12)
+                    Rows:
+                        id: lk_news
+                        spacing: dp(6)
+            Card:
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(22)
+                    Muted:
+                        text: 'Pending tasks'
+                        font_size: dp(12)
+                    Pill:
+                        id: lk_taskchip
+                        text: '0 left'
+                Rows:
+                    id: lk_tasks
+                    spacing: dp(4)
+            Widget:
+                size_hint_y: None
+                height: dp(4)
             Field:
                 id: pin
                 password: True
                 input_filter: 'int'
-                hint_text: 'PIN'
+                hint_text: 'Enter PIN'
                 halign: 'center'
-                font_size: dp(22)
+                font_size: dp(20)
                 on_text_validate: app.submit_pin()
             Label:
                 id: status
-                color: 1, .45, .5, 1
+                color: T.RED
                 size_hint_y: None
-                height: dp(26)
+                height: dp(20)
+                font_size: dp(13)
             Btn:
                 id: go
+                height: dp(46)
                 on_release: app.submit_pin()
-            Ghost:
-                id: dev
-                text: 'Use fingerprint / device lock'
-                on_release: app.device_unlock()
-            Widget:
+            BoxLayout:
+                size_hint_y: None
+                height: dp(104)
+                spacing: dp(10)
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(4)
+                    RoundIcon:
+                        id: lk_b_pin
+                        kind: 'keypad'
+                        active: True
+                        size_hint: None, None
+                        size: dp(66), dp(66)
+                        pos_hint: {'center_x': .5}
+                        on_release: app.focus_pin()
+                    Muted:
+                        text: 'PIN'
+                        halign: 'center'
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(4)
+                    RoundIcon:
+                        id: lk_b_fp
+                        kind: 'finger'
+                        size_hint: None, None
+                        size: dp(66), dp(66)
+                        pos_hint: {'center_x': .5}
+                        on_release: app.device_unlock()
+                    Muted:
+                        text: 'Fingerprint'
+                        halign: 'center'
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: dp(4)
+                    RoundIcon:
+                        id: lk_b_face
+                        kind: 'face'
+                        size_hint: None, None
+                        size: dp(66), dp(66)
+                        pos_hint: {'center_x': .5}
+                        on_release: app.device_unlock()
+                    Muted:
+                        text: 'Face lock'
+                        halign: 'center'
 
 <HomeScreen>:
     name: 'home'
@@ -356,65 +715,579 @@
                     Grid:
                         BoxLayout:
                             size_hint_y: None
-                            height: dp(76)
+                            height: dp(70)
                             spacing: dp(10)
                             BoxLayout:
                                 orientation: 'vertical'
                                 Muted:
-                                    id: hello
+                                    id: hm_date
                                 Title:
-                                    id: hi_name
+                                    id: hm_name
                                     text: 'Hi SK'
-                            Smiley:
-                                id: smile
-                                size_hint: None, None
-                                size: dp(64), dp(64)
+                            AnchorLayout:
+                                size_hint_x: None
+                                width: dp(46)
+                                Avatar:
+                                    id: hm_avatar
+                                    on_release: app.goto('profile')
                         Card:
-                            Muted:
-                                text: 'THOUGHT OF THE MOMENT'
-                                font_size: dp(11)
-                            Lbl:
-                                id: quote_lbl
-                                italic: True
-                                font_size: dp(18)
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(128)
+                                spacing: dp(14)
+                                FloatLayout:
+                                    size_hint_x: None
+                                    width: dp(118)
+                                    Ring:
+                                        id: hm_ring
+                                        size_hint: None, None
+                                        size: dp(112), dp(112)
+                                        thick: 12
+                                        pos_hint: {'center_x': .5, 'center_y': .5}
+                                    Label:
+                                        id: hm_pct
+                                        text: '0%'
+                                        font_size: dp(22)
+                                        bold: True
+                                        color: T.TXT
+                                        size_hint: None, None
+                                        size: dp(90), dp(30)
+                                        pos_hint: {'center_x': .5, 'center_y': .56}
+                                    Label:
+                                        text: 'today'
+                                        font_size: dp(11)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(60), dp(18)
+                                        pos_hint: {'center_x': .5, 'center_y': .38}
+                                BoxLayout:
+                                    orientation: 'vertical'
+                                    spacing: dp(2)
+                                    Muted:
+                                        text: 'Daily progress'
+                                    Lbl:
+                                        id: hm_done
+                                        font_size: dp(17)
+                                        bold: True
+                                    Lbl:
+                                        id: hm_rem
+                                        color: T.SOFT
+                                    Widget:
+                                    Pill:
+                                        id: hm_streak
+                                        text: '0 day streak'
                         BoxLayout:
                             size_hint_y: None
-                            height: dp(86)
-                            spacing: dp(10)
-                            Card:
-                                size_hint_y: 1
-                                Stat:
-                                    id: hm_steps
-                            Card:
-                                size_hint_y: 1
-                                Stat:
-                                    id: hm_focus
-                            Card:
-                                size_hint_y: 1
-                                Stat:
-                                    id: hm_runs
+                            height: dp(24)
+                            Section:
+                                text: 'Pending tasks'
+                            Muted:
+                                id: hm_taskcount
+                                halign: 'right'
+                        Card:
+                            Rows:
+                                id: hm_tasks
+                                spacing: dp(8)
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Finance summary'
+                            Muted:
+                                text: 'this month'
+                                halign: 'right'
+                        Card:
+                            Muted:
+                                text: 'Balance'
+                                font_size: dp(12)
+                            Label:
+                                id: hm_bal
+                                text: '--'
+                                font_size: dp(24)
+                                bold: True
+                                color: T.TXT
+                                size_hint_y: None
+                                height: dp(32)
+                                text_size: self.width, None
+                                halign: 'left'
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(60)
+                                spacing: dp(16)
+                                BoxLayout:
+                                    orientation: 'vertical'
+                                    spacing: dp(2)
+                                    Muted:
+                                        text: 'Income'
+                                        font_size: dp(11)
+                                    Lbl:
+                                        id: hm_inc
+                                        font_size: dp(13)
+                                        bold: True
+                                    Bar:
+                                        id: hm_incbar
+                                        size_hint_y: None
+                                        height: dp(6)
+                                BoxLayout:
+                                    orientation: 'vertical'
+                                    spacing: dp(2)
+                                    Muted:
+                                        text: 'Expense'
+                                        font_size: dp(11)
+                                    Lbl:
+                                        id: hm_exp
+                                        font_size: dp(13)
+                                        bold: True
+                                    Bar:
+                                        id: hm_expbar
+                                        color: T.RED
+                                        size_hint_y: None
+                                        height: dp(6)
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Notifications'
+                            Muted:
+                                id: hm_notifcount
+                                halign: 'right'
+                        Card:
+                            BoxLayout:
+                                id: hm_notifs
+                                size_hint_y: None
+                                height: dp(34)
+                                spacing: dp(8)
+                            Muted:
+                                id: hm_notifmsg
                         Section:
-                            text: 'Your automations'
-                        Rows:
-                            id: script_list
-                            spacing: dp(10)
+                            text: 'Quick access'
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(98)
+                            spacing: dp(8)
+                            QuickTile:
+                                id: qa_auto
+                                icon: 'bolt'
+                                title: 'Automation'
+                                on_release: app.goto('auto')
+                            QuickTile:
+                                id: qa_hab
+                                icon: 'check'
+                                title: 'Habits'
+                                on_release: app.goto('habits')
+                            QuickTile:
+                                id: qa_fin
+                                icon: 'wallet'
+                                title: 'Finance'
+                                on_release: app.goto('fin')
+                            QuickTile:
+                                id: qa_ai
+                                icon: 'star'
+                                title: 'Ask Arise'
+                                sub: 'voice and AI'
+                                on_release: app.open_ai()
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Your automations'
+                            Muted:
+                                text: 'tap to run'
+                                halign: 'right'
+                        GridLayout:
+                            id: hm_scripts
+                            cols: 4
+                            size_hint_y: None
+                            height: self.minimum_height
+                            row_default_height: dp(98)
+                            row_force_default: True
+                            spacing: dp(6)
                         Muted:
-                            id: home_empty
+                            id: hm_empty
+            Screen:
+                name: 'habits'
+                Page:
+                    Grid:
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(70)
+                            spacing: dp(10)
+                            BoxLayout:
+                                orientation: 'vertical'
+                                Muted:
+                                    id: hb_date
+                                Title:
+                                    text: 'Habits'
+                            AnchorLayout:
+                                size_hint_x: None
+                                width: dp(46)
+                                Avatar:
+                                    on_release: app.goto('profile')
+                        Card:
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(22)
+                                Section:
+                                    text: 'Activity'
+                                Muted:
+                                    id: ac_src
+                                    halign: 'right'
+                                    font_size: dp(11)
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(130)
+                                FloatLayout:
+                                    Ring:
+                                        id: ac_r1
+                                        size_hint: None, None
+                                        size: dp(80), dp(80)
+                                        thick: 8
+                                        pos_hint: {'center_x': .5, 'center_y': .62}
+                                    Label:
+                                        id: ac_v1
+                                        font_size: dp(12)
+                                        bold: True
+                                        color: T.TXT
+                                        size_hint: None, None
+                                        size: dp(70), dp(20)
+                                        pos_hint: {'center_x': .5, 'center_y': .68}
+                                    Label:
+                                        text: 'steps'
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(60), dp(14)
+                                        pos_hint: {'center_x': .5, 'center_y': .53}
+                                    Label:
+                                        id: ac_g1
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(90), dp(16)
+                                        pos_hint: {'center_x': .5, 'y': 0}
+                                FloatLayout:
+                                    Ring:
+                                        id: ac_r2
+                                        color: .94, .69, .38, 1
+                                        size_hint: None, None
+                                        size: dp(80), dp(80)
+                                        thick: 8
+                                        pos_hint: {'center_x': .5, 'center_y': .62}
+                                    Label:
+                                        id: ac_v2
+                                        font_size: dp(12)
+                                        bold: True
+                                        color: T.TXT
+                                        size_hint: None, None
+                                        size: dp(70), dp(20)
+                                        pos_hint: {'center_x': .5, 'center_y': .68}
+                                    Label:
+                                        text: 'kcal'
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(60), dp(14)
+                                        pos_hint: {'center_x': .5, 'center_y': .53}
+                                    Label:
+                                        id: ac_g2
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(90), dp(16)
+                                        pos_hint: {'center_x': .5, 'y': 0}
+                                FloatLayout:
+                                    Ring:
+                                        id: ac_r3
+                                        color: .43, .67, .90, 1
+                                        size_hint: None, None
+                                        size: dp(80), dp(80)
+                                        thick: 8
+                                        pos_hint: {'center_x': .5, 'center_y': .62}
+                                    Label:
+                                        id: ac_v3
+                                        font_size: dp(12)
+                                        bold: True
+                                        color: T.TXT
+                                        size_hint: None, None
+                                        size: dp(70), dp(20)
+                                        pos_hint: {'center_x': .5, 'center_y': .68}
+                                    Label:
+                                        text: 'km'
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(60), dp(14)
+                                        pos_hint: {'center_x': .5, 'center_y': .53}
+                                    Label:
+                                        id: ac_g3
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(90), dp(16)
+                                        pos_hint: {'center_x': .5, 'y': 0}
+                            Ghost:
+                                text: 'Add a measurement (sleep, heart rate...)'
+                                height: dp(40)
+                                on_release: app.open_health()
+                        Card:
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(112)
+                                spacing: dp(14)
+                                FloatLayout:
+                                    size_hint_x: None
+                                    width: dp(100)
+                                    Ring:
+                                        id: hb_ring
+                                        size_hint: None, None
+                                        size: dp(96), dp(96)
+                                        thick: 11
+                                        pos_hint: {'center_x': .5, 'center_y': .5}
+                                    Label:
+                                        id: hb_ringtxt
+                                        font_size: dp(19)
+                                        bold: True
+                                        color: T.TXT
+                                        size_hint: None, None
+                                        size: dp(80), dp(28)
+                                        pos_hint: {'center_x': .5, 'center_y': .56}
+                                    Label:
+                                        text: 'done'
+                                        font_size: dp(10)
+                                        color: T.MUT
+                                        size_hint: None, None
+                                        size: dp(50), dp(16)
+                                        pos_hint: {'center_x': .5, 'center_y': .38}
+                                GridLayout:
+                                    cols: 2
+                                    Label:
+                                        id: hb_c1
+                                        markup: True
+                                        text_size: self.size
+                                        halign: 'left'
+                                        valign: 'middle'
+                                    Label:
+                                        id: hb_c2
+                                        markup: True
+                                        text_size: self.size
+                                        halign: 'left'
+                                        valign: 'middle'
+                                    Label:
+                                        id: hb_c3
+                                        markup: True
+                                        text_size: self.size
+                                        halign: 'left'
+                                        valign: 'middle'
+                                    Label:
+                                        id: hb_c4
+                                        markup: True
+                                        text_size: self.size
+                                        halign: 'left'
+                                        valign: 'middle'
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'To-do list'
+                            Muted:
+                                id: td_count
+                                halign: 'right'
+                        Card:
+                            Rows:
+                                id: td_list
+                                spacing: dp(6)
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(46)
+                                spacing: dp(8)
+                                Field:
+                                    id: td_new
+                                    hint_text: 'Add a task'
+                                    on_text_validate: app.td_add()
+                                Btn:
+                                    text: '+'
+                                    font_size: dp(22)
+                                    size_hint_x: None
+                                    width: dp(54)
+                                    on_release: app.td_add()
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Habit list'
+                            Muted:
+                                text: 'tap to mark done'
+                                halign: 'right'
+                        Card:
+                            Rows:
+                                id: hb_list
+                                spacing: dp(8)
+                            Field:
+                                id: hb_name
+                                hint_text: 'New habit'
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(46)
+                                spacing: dp(8)
+                                Field:
+                                    id: hb_rem
+                                    hint_text: 'Reminder HH:MM (optional)'
+                                Btn:
+                                    text: 'Add'
+                                    size_hint_x: None
+                                    width: dp(80)
+                                    on_release: app.hb_add()
+                            Muted:
+                                id: hb_msg
+                        Section:
+                            text: 'Statistics'
+                        Card:
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(34)
+                                spacing: dp(6)
+                                SegBtn:
+                                    id: st_Day
+                                    text: 'Day'
+                                    on_release: app.set_stat('Day')
+                                SegBtn:
+                                    id: st_Month
+                                    text: 'Month'
+                                    on_release: app.set_stat('Month')
+                                SegBtn:
+                                    id: st_Year
+                                    text: 'Year'
+                                    on_release: app.set_stat('Year')
+                            Chart:
+                                id: hb_chart
+                                unit: '%'
+                                size_hint_y: None
+                                height: dp(170)
+                            Muted:
+                                id: hb_stats
+                        Section:
+                            text: 'Completion history'
+                        Card:
+                            HeatGrid:
+                                id: hb_heat
+                                size_hint_y: None
+                                height: dp(150)
+                            Muted:
+                                text: 'Last 5 weeks. Brighter means more habits done that day.'
+                                font_size: dp(11)
             Screen:
                 name: 'auto_scripts'
                 Page:
                     Grid:
                         Muted:
-                            text: 'WORKSPACE'
+                            text: 'SCRIPT WORKSPACE'
                         Title:
-                            text: 'Automations'
+                            text: 'Automation'
                         Seg:
                             group: 'auto'
+                        CodeBox:
+                            id: sc_code
+                            height: dp(150)
+                            hint_text: 'Paste your Python script here'
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(78)
+                            spacing: dp(10)
+                            BoxLayout:
+                                orientation: 'vertical'
+                                spacing: dp(4)
+                                Ghost:
+                                    text: 'File'
+                                    height: dp(54)
+                                    on_release: app.sc_pick_file()
+                                Muted:
+                                    text: 'Choose a file'
+                                    font_size: dp(11)
+                                    halign: 'center'
+                            BoxLayout:
+                                orientation: 'vertical'
+                                spacing: dp(4)
+                                Btn:
+                                    text: 'Run'
+                                    height: dp(54)
+                                    on_release: app.sc_run()
+                                Muted:
+                                    text: 'Run the script'
+                                    font_size: dp(11)
+                                    halign: 'center'
+                            BoxLayout:
+                                orientation: 'vertical'
+                                spacing: dp(4)
+                                Danger:
+                                    text: 'Errors'
+                                    height: dp(54)
+                                    on_release: app.sc_show_error()
+                                Muted:
+                                    text: 'Show error'
+                                    font_size: dp(11)
+                                    halign: 'center'
+                        Card:
+                            Lbl:
+                                id: sc_status
+                                markup: True
+                                text: 'Status: ready'
+                                bold: True
+                            Muted:
+                                text: 'Output'
+                                font_size: dp(11)
+                            Mono:
+                                id: sc_output
+                                text: '-'
+                        BoxLayout:
+                            id: sc_home_box
+                            orientation: 'vertical'
+                            size_hint_y: None
+                            height: self.minimum_height
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Analytics'
+                            Muted:
+                                text: 'all your scripts'
+                                halign: 'right'
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(76)
+                            spacing: dp(8)
+                            Card:
+                                size_hint_y: 1
+                                Stat:
+                                    id: an_created
+                            Card:
+                                size_hint_y: 1
+                                Stat:
+                                    id: an_working
+                            Card:
+                                size_hint_y: 1
+                                Stat:
+                                    id: an_failed
+                            Card:
+                                size_hint_y: 1
+                                Stat:
+                                    id: an_home
+                        Section:
+                            text: 'All scripts'
+                        Card:
+                            Rows:
+                                id: sc_list
+                                spacing: dp(8)
+                        Section:
+                            text: 'Execution history'
+                        Card:
+                            Rows:
+                                id: sc_hist
+                                spacing: dp(8)
                         Card:
                             Section:
                                 text: 'Example library'
                             Muted:
-                                text: 'Ready-made scripts. Pick one and add it with one tap - no copy and paste.'
+                                text: 'Ready-made scripts. Pick one and add it with one tap.'
                             Pick:
                                 id: ex_pick
                                 text: 'Loading...'
@@ -433,15 +1306,10 @@
                                     on_release: app.ex_show()
                         Card:
                             Section:
-                                text: 'Import a Python script'
-                            Muted:
-                                text: 'Nothing runs until it is validated, tested and approved by you.'
+                                text: 'Import from a file path'
                             Field:
                                 id: sc_path
-                                hint_text: 'File path (optional)'
-                            CodeBox:
-                                id: sc_code
-                                hint_text: 'or paste Python code here'
+                                hint_text: '/storage/emulated/0/Download/script.py'
                             BoxLayout:
                                 size_hint_y: None
                                 height: dp(50)
@@ -452,16 +1320,8 @@
                                 Ghost:
                                     text: 'From path'
                                     on_release: app.sc_import_path()
-                            Btn:
-                                text: 'Validate and import'
-                                on_release: app.sc_import_code()
                             Mono:
                                 id: sc_report
-                        Card:
-                            Section:
-                                text: 'Your scripts'
-                            Rows:
-                                id: sc_list
             Screen:
                 name: 'auto_edit'
                 Page:
@@ -706,11 +1566,12 @@
                 Page:
                     Grid:
                         Muted:
-                            text: 'TRACKING'
+                            text: 'HABITS'
                         Title:
-                            text: 'Health'
-                        Seg:
-                            group: 'track'
+                            text: 'Measurements'
+                        Ghost:
+                            text: '< Back to Habits'
+                            on_release: app.goto('habits')
                         Card:
                             FloatLayout:
                                 size_hint_y: None
@@ -731,7 +1592,7 @@
                                 Label:
                                     id: goal_lbl
                                     text: 'steps'
-                                    color: .52, .58, .55, 1
+                                    color: T.MUT
                                     pos_hint: {'center_x': .5, 'center_y': .40}
                                     size_hint: None, None
                                     size: dp(160), dp(30)
@@ -806,54 +1667,147 @@
                             Muted:
                                 id: wk_hist
             Screen:
-                name: 'track_habits'
+                name: 'fin_home'
                 Page:
                     Grid:
-                        Muted:
-                            text: 'TRACKING'
-                        Title:
-                            text: 'Habits'
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(70)
+                            BoxLayout:
+                                orientation: 'vertical'
+                                Muted:
+                                    id: fn_month
+                                Title:
+                                    text: 'Finance'
                         Seg:
-                            group: 'track'
+                            group: 'fin'
                         Card:
-                            Section:
-                                text: 'New habit'
-                            Field:
-                                id: hb_name
-                                hint_text: 'Habit name'
-                            Field:
-                                id: hb_rem
-                                hint_text: 'Reminder HH:MM (optional)'
-                            Btn:
-                                text: 'Add habit'
-                                on_release: app.hb_add()
-                            Muted:
-                                id: hb_msg
-                        Card:
-                            Section:
-                                text: 'Today'
-                            Rows:
-                                id: hb_list
-                        Card:
-                            Section:
-                                text: 'This week'
-                            Chart:
-                                id: hb_chart
-                                unit: '%'
+                            BoxLayout:
                                 size_hint_y: None
-                                height: dp(150)
-                            Lbl:
-                                id: hb_stats
+                                height: dp(20)
+                                Muted:
+                                    text: 'Total balance'
+                                    font_size: dp(12)
+                                Muted:
+                                    text: 'your data'
+                                    halign: 'right'
+                                    font_size: dp(11)
+                            Label:
+                                id: fn_bal
+                                text: '--'
+                                font_size: dp(30)
+                                bold: True
+                                color: T.TXT
+                                size_hint_y: None
+                                height: dp(40)
+                                text_size: self.width, None
+                                halign: 'left'
+                            GridLayout:
+                                cols: 3
+                                size_hint_y: None
+                                height: dp(44)
+                                Label:
+                                    id: fn_inc
+                                    markup: True
+                                    text_size: self.size
+                                    halign: 'left'
+                                    valign: 'middle'
+                                Label:
+                                    id: fn_exp
+                                    markup: True
+                                    text_size: self.size
+                                    halign: 'left'
+                                    valign: 'middle'
+                                Label:
+                                    id: fn_sav
+                                    markup: True
+                                    text_size: self.size
+                                    halign: 'left'
+                                    valign: 'middle'
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Spending by category'
+                            Muted:
+                                text: 'this month'
+                                halign: 'right'
+                        Card:
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(176)
+                                spacing: dp(10)
+                                Donut:
+                                    id: fn_donut
+                                    size_hint: None, None
+                                    size: dp(138), dp(138)
+                                    pos_hint: {'center_y': .5}
+                                Rows:
+                                    id: fn_legend
+                                    spacing: dp(4)
+                            Muted:
+                                id: fn_donutmsg
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'Income and expense trend'
+                            Muted:
+                                text: 'last 6 months'
+                                halign: 'right'
+                        Card:
+                            Chart:
+                                id: fn_trend
+                                size_hint_y: None
+                                height: dp(190)
+                            Muted:
+                                text: 'Green: income. Red: expense.'
+                                font_size: dp(11)
+                        Section:
+                            text: 'Budgets'
+                        Card:
+                            Rows:
+                                id: fn_budgets
+                                spacing: dp(10)
+                        Section:
+                            text: 'Savings goals'
+                        Card:
+                            Rows:
+                                id: fn_goals
+                                spacing: dp(10)
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(24)
+                            Section:
+                                text: 'My share holdings (paper)'
+                            Muted:
+                                text: 'simulation'
+                                halign: 'right'
+                        Card:
+                            Rows:
+                                id: fn_hold
+                                spacing: dp(8)
+                        Section:
+                            text: 'History'
+                        Card:
+                            Rows:
+                                id: fn_hist
+                                spacing: dp(8)
+                        Btn:
+                            text: 'Export report (CSV)'
+                            on_release: app.mn_export()
+                        Muted:
+                            id: fn_export
             Screen:
-                name: 'track_money'
+                name: 'fin_manage'
                 Page:
                     Grid:
                         Muted:
-                            text: 'TRACKING'
+                            text: 'FINANCE'
                         Title:
-                            text: 'Money'
+                            text: 'Add and manage'
                         Seg:
-                            group: 'track'
+                            group: 'fin'
                         Card:
                             Section:
                                 text: 'Add a transaction'
@@ -1167,7 +2121,7 @@
                             Lbl:
                                 id: ai_answer
                                 font_size: dp(15)
-                                color: .55, .95, .76, 1
+                                color: T.ACC
                             Btn:
                                 id: ai_code_btn
                                 text: 'Send code to the Automations editor'
@@ -1198,6 +2152,44 @@
                             text: 'MAKE IT YOURS'
                         Title:
                             text: 'Settings'
+                        Card:
+                            Section:
+                                text: 'Appearance and login'
+                            Muted:
+                                text: 'Theme (applies the next time you open Arise)'
+                            Pick:
+                                id: st_theme
+                                text: 'Dark'
+                                values: ['Dark', 'Light', 'Auto']
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(34)
+                                Lbl:
+                                    text: 'Weather and news on login'
+                                Toggle:
+                                    id: st_logininfo
+                                    size_hint: None, None
+                                    size: dp(54), dp(30)
+                            Muted:
+                                text: 'Fallback location when the phone gives none'
+                            Field:
+                                id: st_city
+                                hint_text: 'City name'
+                            BoxLayout:
+                                size_hint_y: None
+                                height: dp(48)
+                                spacing: dp(8)
+                                Field:
+                                    id: st_lat
+                                    hint_text: 'Latitude'
+                                    input_filter: 'float'
+                                Field:
+                                    id: st_lon
+                                    hint_text: 'Longitude'
+                                    input_filter: 'float'
+                            Ghost:
+                                text: 'Open the AI assistant'
+                                on_release: app.open_ai()
                         Card:
                             Section:
                                 text: 'Profile'
@@ -1318,12 +2310,12 @@
             padding: dp(4), dp(4)
             canvas.before:
                 Color:
-                    rgba: .015, .015, .015, 1
+                    rgba: T.NAVBG
                 Rectangle:
                     pos: self.pos
                     size: self.size
                 Color:
-                    rgba: 1, 1, 1, .07
+                    rgba: T.LINE
                 Line:
                     points: [self.right, self.y, self.right, self.top] if self.orientation == 'vertical' else [self.x, self.top, self.right, self.top]
             NavItem:
@@ -1333,30 +2325,25 @@
                 selected: True
                 on_release: app.goto('home')
             NavItem:
+                id: nav_habits
+                kind: 'check'
+                text: 'Habits'
+                on_release: app.goto('habits')
+            NavItem:
                 id: nav_auto
                 kind: 'auto'
-                text: 'Automations'
+                text: 'Automation'
                 on_release: app.goto('auto')
-            NavItem:
-                id: nav_track
-                kind: 'fitness'
-                text: 'Tracking'
-                on_release: app.goto('track')
             NavItem:
                 id: nav_fin
                 kind: 'chart'
                 text: 'Finance'
                 on_release: app.goto('fin')
             NavItem:
-                id: nav_ai
-                kind: 'star'
-                text: 'Assistant'
-                on_release: app.goto('ai')
-            NavItem:
-                id: nav_settings
-                kind: 'settings'
-                text: 'Settings'
-                on_release: app.goto('settings')
+                id: nav_profile
+                kind: 'user'
+                text: 'Profile'
+                on_release: app.goto('profile')
 
 ScreenManager:
     transition: FadeTransition(duration=0.3)
