@@ -14,7 +14,7 @@ from kivy.core.window import Window
 from kivy.factory import Factory
 from kivy.lang import Builder
 from kivy.metrics import dp
-from kivy.properties import StringProperty
+from kivy.properties import BooleanProperty, StringProperty
 from kivy.resources import resource_add_path
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
@@ -23,6 +23,13 @@ from kivy.uix.widget import Widget
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 resource_add_path(HERE)
+
+from arise.storage import Store as _BootStore
+from arise import android_api as _boot_api, theme as _theme
+_mode = _BootStore().data.get("theme", "dark")
+if _mode == "auto":
+    _mode = "dark" if _boot_api.system_dark() else "light"
+_theme.apply(_mode)
 
 from arise import ai, android_api, automations, backup, examples_lib, finance, focus, quotes, tracking, voice
 from arise import scripts as scripts_mod
@@ -34,8 +41,9 @@ from arise.storage import Store
 from arise.ui_widgets import (ACCENT, MUTED, RED, Seg, ScriptCard, Bar, Icon, NavItem, Toggle, Ring, MicButton,  # noqa: F401
                               Backdrop, Smiley, SpinnerRing, Chart)
 from arise.vault import Vault
+from arise.newscreens import NewScreens
 
-GROUPS = ("home", "auto", "track", "fin", "ai", "settings")
+GROUPS = ("home", "habits", "auto", "fin", "profile")
 HEALTH_KINDS = list(tracking.HEALTH_KINDS)
 
 
@@ -44,7 +52,7 @@ class SplashScreen(Screen):
 
 
 class LockScreen(Screen):
-    pass
+    show_info = BooleanProperty(True)
 
 
 class HomeScreen(Screen):
@@ -95,16 +103,16 @@ def short(text, n=70):
     return text if len(text) <= n else text[:n - 1] + "..."
 
 
-class AriseApp(App):
+class AriseApp(NewScreens, App):
     # ------------------------------------------------------------------ startup
     def build(self):
         self.title = "Arise"
-        Window.clearcolor = (0, 0, 0, 1)
+        Window.clearcolor = _theme.BG
         Window.softinput_mode = "below_target"
         self.store = Store()
         self.guard = PinGuard(self.store)
         self.fit = Fitness(self.store)
-        self.cur_sub = {"auto": "scripts", "track": "health", "fin": "watch"}
+        self.cur_sub = {"auto": "scripts", "fin": "home"}
         self.group = "home"
         self.ready = False
         self.setup_mode = False
@@ -137,7 +145,12 @@ class AriseApp(App):
 
     def on_start(self):
         self.t0 = time.time()
-        self.sm.get_screen("splash").ids.ring.start()
+        sp = self.sm.get_screen("splash").ids
+        for w in (sp.logo, sp.sp_title, sp.sp_sub):
+            w.opacity = 0
+        sp.logo.size = (dp(150), dp(260))
+        Animation(opacity=1, size=(dp(190), dp(330)), d=0.8, t="out_back").start(sp.logo)
+        Clock.schedule_once(lambda dt: [Animation(opacity=1, d=0.5).start(w) for w in (sp.sp_title, sp.sp_sub)], 0.45)
         steps = [self._init_db, self._init_services, self._init_ui]
 
         def run(i, dt=None):
@@ -145,8 +158,14 @@ class AriseApp(App):
             if i + 1 < len(steps):
                 Clock.schedule_once(lambda d: run(i + 1), 0.1)
             else:
-                Clock.schedule_once(lambda d: self.show_lock(), max(0.1, 1.9 - (time.time() - self.t0)))
+                Clock.schedule_once(lambda d: self._fade_splash(), max(0.1, 2.0 - (time.time() - self.t0)))
         Clock.schedule_once(lambda d: run(0), 0.2)
+
+    def _fade_splash(self):
+        box = self.sm.get_screen("splash").ids.splash_box
+        anim = Animation(opacity=0, d=0.35)
+        anim.bind(on_complete=lambda *a: self.show_lock())
+        anim.start(box)
 
     def _init_db(self):
         path = os.path.join(self.store.base, "mylife.db")
@@ -168,13 +187,12 @@ class AriseApp(App):
     def _init_ui(self):
         self.load_ui()
         self.h.mic.start()
-        self.h.smile.start_idle()
-        self.h.quote_lbl.text = f"\u201c{self.quote}\u201d"
         self.relayout()
         Clock.schedule_once(lambda dt: self.fit.start_steps(), 4)
         Clock.schedule_interval(self.tick, 20)
         Clock.schedule_interval(lambda dt: self.refresh_workout(), 2)
-        Clock.schedule_interval(self.rotate_quote, 9)
+        Clock.schedule_interval(self.update_clock, 0.2)
+        Clock.schedule_interval(lambda dt: self.refresh_login_info() if self.sm.current == "lock" else None, 600)
 
     # ------------------------------------------------------------------ layout / navigation
     def relayout(self):
@@ -202,7 +220,7 @@ class AriseApp(App):
             nav.add_widget(self._spacer)
 
     def page_for(self, group):
-        return group if group in ("home", "ai", "settings") else f"{group}_{self.cur_sub[group]}"
+        return {"home": "home", "habits": "habits", "profile": "settings"}.get(group) or f"{group}_{self.cur_sub[group]}"
 
     def goto(self, group):
         self.group = group
@@ -222,25 +240,12 @@ class AriseApp(App):
         for w in self.h.pages.current_screen.walk():          # keep each page's tab bar in sync
             if isinstance(w, Seg):
                 w.refresh(self.cur_sub.get(w.group))
-        {"home": self.refresh_home, "auto_scripts": lambda: (self.refresh_examples(), self.refresh_scripts()), "auto_rules": self.refresh_autos,
+        {"home": self.refresh_home, "habits": self.refresh_habits, "auto_scripts": self.refresh_scripts, "auto_rules": self.refresh_autos,
          "auto_focus": self.refresh_focus, "auto_reply": self.refresh_access, "track_health": self.refresh_health,
-         "track_habits": self.refresh_habits, "track_money": self.refresh_money, "fin_watch": self.refresh_watch,
+         "fin_home": self.refresh_fin_home, "fin_manage": self.refresh_money, "fin_watch": self.refresh_watch,
          "fin_paper": self.refresh_paper, "settings": self.refresh_logs}.get(page, lambda: None)()
 
     # ------------------------------------------------------------------ security
-    def show_lock(self, *_):
-        if self.ready:
-            self.vault.lock()
-        self.setup_mode = not self.guard.has_pin()
-        ids = self.lk
-        ids.pin.text = ""
-        ids.status.text = ""
-        ids.title.text = "Create a PIN (4-8 digits)" if self.setup_mode else "Enter your PIN"
-        ids.go.text = "Save PIN" if self.setup_mode else "Unlock"
-        ids.dev.opacity = 0 if self.setup_mode else 1
-        ids.dev.disabled = self.setup_mode
-        self.sm.current = "lock"
-
     def submit_pin(self):
         ids, pin = self.lk, self.lk.pin.text
         if self.setup_mode:
@@ -311,31 +316,19 @@ class AriseApp(App):
                     self.adapter.notify("Habit reminder", hb["name"])
                 except Exception:
                     android_api.speak(f"Reminder: {hb['name']}")
-        if self.sm.current == "home":
-            self.h.hm_focus.text = self._stat(focus.status_text(self.store).replace("Focus: ", ""), "focus")
-
-    def rotate_quote(self, dt):
-        if self.sm.current == "home" and self.h.pages.current == "home":
-            self.next_quote()
-
-    def next_quote(self):
-        self.quote = random.choice([q for q in quotes.QUOTES if q != self.quote])
-        self.h.quote_lbl.text = f"\u201c{self.quote}\u201d"
-        self.h.quote_lbl.opacity = 0
-        Animation(opacity=1, d=0.5).start(self.h.quote_lbl)
 
     # ------------------------------------------------------------------ helpers
     def popup(self, title, text):
         from kivy.uix.popup import Popup
         from kivy.uix.scrollview import ScrollView
-        lab = Label(text=text, font_name="RobotoMono-Regular", font_size=dp(12), size_hint_y=None,
+        lab = Label(text=text, color=_theme.TXT, font_name="RobotoMono-Regular", font_size=dp(12), size_hint_y=None,
                     halign="left", valign="top")
         lab.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
         lab.bind(texture_size=lambda w, s: setattr(w, "height", s[1] + dp(10)))
         sv = ScrollView()
         sv.add_widget(lab)
         Popup(title=title, content=sv, size_hint=(.92, .7), separator_color=ACCENT,
-              background_color=(.05, .06, .06, 1)).open()
+              background_color=_theme.CARD, title_color=_theme.TXT).open()
 
     @staticmethod
     def _stat(value, label):
@@ -360,29 +353,6 @@ class AriseApp(App):
         label.color = (0.55, 0.95, 0.76, 1) if ok else (1, 0.5, 0.55, 1)
 
     # ------------------------------------------------------------------ home
-    def refresh_home(self):
-        if not self.ready:
-            return
-        name = self.store.data["profile"].get("name", "SK") or "SK"
-        ids = self.h
-        ids.hello.text = quotes.greeting()
-        ids.hi_name.text = f"Hi {name}"
-        s = tracking.health_summary(self.db, "steps", "Day")
-        ids.hm_steps.text = self._stat(f"{int(s['total']):,}" if s["available"] else "--", "steps today")
-        ids.hm_focus.text = self._stat(focus.status_text(self.store).replace("Focus: ", ""), "focus")
-        n = self.db.one("SELECT COUNT(*) c FROM runs WHERE substr(started_at,1,10)=?", (date.today().isoformat(),))["c"]
-        ids.hm_runs.text = self._stat(n, "runs today")
-        box = ids.script_list
-        box.clear_widgets()
-        autos = self.scripts.list()
-        ids.home_empty.text = "" if autos else "No automations yet. Open Automations to import your first script."
-        for a in autos:
-            card = ScriptCard(title=a["title"], desc=short(a["description"] or a["category"]), icon=a["icon"],
-                              run_cb=self.run_card, hist_cb=self.history_card, open_cb=lambda c: self.open_script(c.aid))
-            card.aid = a["id"]
-            self.fill_card(card, a)
-            box.add_widget(card)
-
     def fill_card(self, card, a=None):
         a = a or self.scripts.get(card.aid)
         last = self.scripts.last_run(a["id"])
@@ -425,18 +395,6 @@ class AriseApp(App):
         self.popup(f"History: {card.title}", txt)
 
     # ------------------------------------------------------------------ automations: scripts
-    def refresh_scripts(self):
-        if not self.ready:
-            return
-        box = self.h.sc_list
-        box.clear_widgets()
-        for a in self.scripts.list():
-            state = f"v{a['active_n']} enabled" if a["enabled"] else "needs approval"
-            box.add_widget(self._row(f"[b]{a['title']}[/b]\n[color=#858E89]{a['category']}  |  {state}[/color]",
-                                     [self._chip("Open", lambda i=a["id"]: self.open_script(i), 70)]))
-        if not box.children:
-            box.add_widget(Factory.Muted(text="No scripts yet."))
-
     def refresh_examples(self):
         ids = self.h
         if not hasattr(self, "_examples"):
@@ -759,27 +717,6 @@ class AriseApp(App):
         tracking.set_done(self.db, hid, date.today().isoformat(), done)
         self.refresh_habits()
 
-    def refresh_habits(self):
-        if not self.ready:
-            return
-        box, lines = self.h.hb_list, []
-        box.clear_widgets()
-        for hb in self.db.q("SELECT * FROM habits WHERE archived=0 ORDER BY id"):
-            cur, best = tracking.streaks(self.db, hb["id"])
-            rate = tracking.completion(self.db, hb["id"], 30)
-            tg = Toggle(size_hint=(None, None), size=(dp(54), dp(30)), pos_hint={"center_y": .5})
-            tg.active = self._habit_done(hb["id"])
-            tg.knob = 1.0 if tg.active else 0.0
-            tg.bind(active=lambda w, v, i=hb["id"]: self.toggle_habit(i, v))
-            rem = f"  |  reminder {hb['reminder']}" if hb["reminder"] else ""
-            box.add_widget(self._row(f"[b]{hb['name']}[/b]\n[color=#858E89]streak {cur}  |  best {best}{rem}[/color]", [tg], 56))
-            lines.append(f"{hb['name']}: {rate * 100:.0f}% of the last 30 days")
-        if not box.children:
-            box.add_widget(Factory.Muted(text="No habits yet."))
-        data = tracking.habit_week_chart(self.db)
-        self.h.hb_chart.labels, self.h.hb_chart.series = [d for d, _ in data], [[v for _, v in data]]
-        self.h.hb_stats.text = "\n".join(lines) or ""
-
     # ------------------------------------------------------------------ tracking: money
     def cur(self):
         return self.store.data.get("currency", "INR")
@@ -819,7 +756,7 @@ class AriseApp(App):
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(tracking.export_csv(self.db))
         self.db.audit("export_csv", path)
-        self.h.mn_export.text = f"Saved to {path}"
+        self.h.mn_export.text = self.h.fn_export.text = f"Saved to {path}"
 
     def refresh_money(self):
         if not self.ready:
@@ -1144,6 +1081,12 @@ class AriseApp(App):
         ids.st_domains.text, ids.st_cur.text = ", ".join(d["domains"]), d.get("currency", "INR")
         ids.st_h.text, ids.st_w.text, ids.st_goal.text = str(p["height_cm"]), str(p["weight_kg"]), str(p["step_goal"])
         ids.st_logo.text = d.get("logo_path", "")
+        ids.st_theme.text = d.get("theme", "dark").title()
+        ids.st_logininfo.active = d.get("login_info", True)
+        loc = d.get("location", {})
+        ids.st_city.text = loc.get("name", "") or ""
+        ids.st_lat.text = "" if loc.get("lat") is None else str(loc["lat"])
+        ids.st_lon.text = "" if loc.get("lon") is None else str(loc["lon"])
 
     def save_settings(self):
         ids, d = self.h, self.store.data
@@ -1153,6 +1096,13 @@ class AriseApp(App):
         d["profile"] = {"name": ids.st_name.text.strip() or "SK", "height_cm": int(ids.st_h.text or 170),
                         "weight_kg": int(ids.st_w.text or 65), "step_goal": int(ids.st_goal.text or 8000)}
         d["currency"] = (ids.st_cur.text.strip().upper() or "INR")[:5]
+        d["theme"] = (ids.st_theme.text or "Dark").lower()
+        d["login_info"] = ids.st_logininfo.active
+        try:
+            d["location"] = {"name": ids.st_city.text.strip(), "lat": float(ids.st_lat.text) if ids.st_lat.text.strip() else None,
+                             "lon": float(ids.st_lon.text) if ids.st_lon.text.strip() else None}
+        except ValueError:
+            d["location"] = {"name": ids.st_city.text.strip(), "lat": None, "lon": None}
         d["domains"] = [x.strip().lower() for x in ids.st_domains.text.split(",") if x.strip()]
         d["contacts"] = {k.strip().lower(): v.strip() for k, v in (p.split("=", 1) for p in ids.st_contacts.text.split(",") if "=" in p)}
         self.store.save()
