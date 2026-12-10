@@ -336,7 +336,7 @@ class AriseApp(NewScreens, App):
 
     def _row(self, text, widgets=(), height=52, markup=True):
         row = BoxLayout(size_hint_y=None, height=dp(height), spacing=dp(8))
-        lab = Label(text=text, markup=markup, halign="left", valign="middle", font_size=dp(14))
+        lab = Label(text=text, markup=markup, halign="left", valign="middle", font_size=dp(14), color=_theme.TXT)
         lab.bind(size=lambda w, s: setattr(w, "text_size", s))
         row.add_widget(lab)
         for w in widgets:

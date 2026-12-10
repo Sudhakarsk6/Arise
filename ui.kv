@@ -488,156 +488,167 @@
         Rectangle:
             pos: self.pos
             size: self.size
-    ScrollView:
-        do_scroll_x: False
-        bar_width: dp(2)
-        BoxLayout:
-            orientation: 'vertical'
-            size_hint_y: None
-            height: max(self.minimum_height, root.height)
-            padding: max(dp(24), (self.width - dp(420)) / 2), dp(44), max(dp(24), (self.width - dp(420)) / 2), dp(26)
-            spacing: dp(6)
-            Muted:
-                id: lk_greet
-            Title:
-                id: lk_hi
-                text: 'Hi SK'
-            Label:
-                id: lk_time
-                markup: True
-                text: '--:--:--'
-                font_size: dp(54)
-                bold: True
-                color: T.TXT
-                size_hint_y: None
-                height: dp(68)
-                text_size: self.width, None
-                halign: 'left'
-                valign: 'middle'
-            Lbl:
-                id: lk_date
-                color: T.SOFT
+    BoxLayout:
+        orientation: 'vertical'
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(2)
             BoxLayout:
+                orientation: 'vertical'
                 size_hint_y: None
-                height: dp(26)
-                spacing: dp(8)
-                Icon:
-                    kind: 'pin'
-                    color: T.ACC
-                    size_hint: None, None
-                    size: dp(20), dp(20)
-                    pos_hint: {'center_y': .5}
+                height: self.minimum_height
+                padding: max(dp(24), (self.width - dp(420)) / 2), dp(40), max(dp(24), (self.width - dp(420)) / 2), dp(8)
+                spacing: dp(6)
+                Muted:
+                    id: lk_greet
+                Title:
+                    id: lk_hi
+                    text: 'Hi SK'
                 Label:
-                    id: lk_loc
-                    text: ''
-                    font_size: dp(14)
-                    color: T.SOFT
+                    id: lk_time
+                    markup: True
+                    text: '--:--:--'
+                    font_size: dp(54)
+                    bold: True
+                    color: T.TXT
+                    size_hint_y: None
+                    height: dp(68)
                     text_size: self.width, None
                     halign: 'left'
                     valign: 'middle'
-                    shorten: True
-                Tag:
-                    id: lk_live
-                    text: 'LIVE'
-                    pos_hint: {'center_y': .5}
-            BoxLayout:
-                id: lk_info
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height if root.show_info else 0
-                opacity: 1 if root.show_info else 0
-                spacing: dp(8)
+                Lbl:
+                    id: lk_date
+                    color: T.SOFT
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(26)
+                    spacing: dp(8)
+                    Icon:
+                        kind: 'pin'
+                        color: T.ACC
+                        size_hint: None, None
+                        size: dp(20), dp(20)
+                        pos_hint: {'center_y': .5}
+                    Label:
+                        id: lk_loc
+                        text: ''
+                        font_size: dp(14)
+                        color: T.SOFT
+                        text_size: self.width, None
+                        halign: 'left'
+                        valign: 'middle'
+                        shorten: True
+                    Tag:
+                        id: lk_live
+                        text: 'LIVE'
+                        pos_hint: {'center_y': .5}
+                BoxLayout:
+                    id: lk_info
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height if root.show_info else 0
+                    opacity: 1 if root.show_info else 0
+                    spacing: dp(8)
+                    Card:
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(56)
+                            spacing: dp(12)
+                            Icon:
+                                kind: 'cloud'
+                                color: T.ACC
+                                size_hint: None, None
+                                size: dp(40), dp(40)
+                                pos_hint: {'center_y': .5}
+                            BoxLayout:
+                                orientation: 'vertical'
+                                Label:
+                                    id: lk_temp
+                                    text: '--'
+                                    font_size: dp(32)
+                                    bold: True
+                                    color: T.TXT
+                                    text_size: self.width, None
+                                    halign: 'left'
+                                    size_hint_y: None
+                                    height: dp(38)
+                                Muted:
+                                    id: lk_cond
+                        GridLayout:
+                            cols: 3
+                            size_hint_y: None
+                            height: dp(76)
+                            Label:
+                                id: lk_w1
+                                color: T.TXT
+                                markup: True
+                                text_size: self.size
+                                halign: 'left'
+                                valign: 'top'
+                            Label:
+                                id: lk_w2
+                                color: T.TXT
+                                markup: True
+                                text_size: self.size
+                                halign: 'left'
+                                valign: 'top'
+                            Label:
+                                id: lk_w3
+                                color: T.TXT
+                                markup: True
+                                text_size: self.size
+                                halign: 'left'
+                                valign: 'top'
+                            Label:
+                                id: lk_w4
+                                color: T.TXT
+                                markup: True
+                                text_size: self.size
+                                halign: 'left'
+                                valign: 'top'
+                            Label:
+                                id: lk_w5
+                                color: T.TXT
+                                markup: True
+                                text_size: self.size
+                                halign: 'left'
+                                valign: 'top'
+                            Label:
+                                id: lk_w6
+                                color: T.TXT
+                                markup: True
+                                text_size: self.size
+                                halign: 'left'
+                                valign: 'top'
+                        Muted:
+                            id: lk_sun
+                            font_size: dp(10)
+                    Card:
+                        Muted:
+                            text: 'Latest tech news'
+                            font_size: dp(12)
+                        Rows:
+                            id: lk_news
+                            spacing: dp(6)
                 Card:
                     BoxLayout:
                         size_hint_y: None
-                        height: dp(56)
-                        spacing: dp(12)
-                        Icon:
-                            kind: 'cloud'
-                            color: T.ACC
-                            size_hint: None, None
-                            size: dp(40), dp(40)
-                            pos_hint: {'center_y': .5}
-                        BoxLayout:
-                            orientation: 'vertical'
-                            Label:
-                                id: lk_temp
-                                text: '--'
-                                font_size: dp(32)
-                                bold: True
-                                color: T.TXT
-                                text_size: self.width, None
-                                halign: 'left'
-                                size_hint_y: None
-                                height: dp(38)
-                            Muted:
-                                id: lk_cond
-                    GridLayout:
-                        cols: 3
-                        size_hint_y: None
-                        height: dp(76)
-                        Label:
-                            id: lk_w1
-                            markup: True
-                            text_size: self.size
-                            halign: 'left'
-                            valign: 'top'
-                        Label:
-                            id: lk_w2
-                            markup: True
-                            text_size: self.size
-                            halign: 'left'
-                            valign: 'top'
-                        Label:
-                            id: lk_w3
-                            markup: True
-                            text_size: self.size
-                            halign: 'left'
-                            valign: 'top'
-                        Label:
-                            id: lk_w4
-                            markup: True
-                            text_size: self.size
-                            halign: 'left'
-                            valign: 'top'
-                        Label:
-                            id: lk_w5
-                            markup: True
-                            text_size: self.size
-                            halign: 'left'
-                            valign: 'top'
-                        Label:
-                            id: lk_w6
-                            markup: True
-                            text_size: self.size
-                            halign: 'left'
-                            valign: 'top'
-                    Muted:
-                        id: lk_sun
-                        font_size: dp(10)
-                Card:
-                    Muted:
-                        text: 'Latest tech news'
-                        font_size: dp(12)
+                        height: dp(22)
+                        Muted:
+                            text: 'Pending tasks'
+                            font_size: dp(12)
+                        Pill:
+                            id: lk_taskchip
+                            text: '0 left'
                     Rows:
-                        id: lk_news
-                        spacing: dp(6)
-            Card:
-                BoxLayout:
-                    size_hint_y: None
-                    height: dp(22)
-                    Muted:
-                        text: 'Pending tasks'
-                        font_size: dp(12)
-                    Pill:
-                        id: lk_taskchip
-                        text: '0 left'
-                Rows:
-                    id: lk_tasks
-                    spacing: dp(4)
-            Widget:
-                size_hint_y: None
-                height: dp(4)
+                        id: lk_tasks
+                        spacing: dp(4)
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
+            padding: max(dp(24), (self.width - dp(420)) / 2), dp(6), max(dp(24), (self.width - dp(420)) / 2), dp(16)
+            spacing: dp(6)
             Field:
                 id: pin
                 password: True
@@ -1062,24 +1073,28 @@
                                     cols: 2
                                     Label:
                                         id: hb_c1
+                                        color: T.TXT
                                         markup: True
                                         text_size: self.size
                                         halign: 'left'
                                         valign: 'middle'
                                     Label:
                                         id: hb_c2
+                                        color: T.TXT
                                         markup: True
                                         text_size: self.size
                                         halign: 'left'
                                         valign: 'middle'
                                     Label:
                                         id: hb_c3
+                                        color: T.TXT
                                         markup: True
                                         text_size: self.size
                                         halign: 'left'
                                         valign: 'middle'
                                     Label:
                                         id: hb_c4
+                                        color: T.TXT
                                         markup: True
                                         text_size: self.size
                                         halign: 'left'
@@ -1708,18 +1723,21 @@
                                 height: dp(44)
                                 Label:
                                     id: fn_inc
+                                    color: T.TXT
                                     markup: True
                                     text_size: self.size
                                     halign: 'left'
                                     valign: 'middle'
                                 Label:
                                     id: fn_exp
+                                    color: T.TXT
                                     markup: True
                                     text_size: self.size
                                     halign: 'left'
                                     valign: 'middle'
                                 Label:
                                     id: fn_sav
+                                    color: T.TXT
                                     markup: True
                                     text_size: self.size
                                     halign: 'left'
