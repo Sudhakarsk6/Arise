@@ -5,12 +5,12 @@ package.domain = org.arise
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 source.exclude_dirs = .github,bin,.buildozer,java,res,tests,docs,hooks
-version = 0.2.0
+version = 0.3.0
 requirements = python3,kivy==2.3.0,pyjnius,android,plyer,openssl,certifi,pyaes
 orientation = portrait
 icon.filename = %(source.dir)s/assets/icon.png
 presplash.filename = %(source.dir)s/assets/presplash.png
-android.presplash_color = #FFFFFF
+android.presplash_color = #42715E
 fullscreen = 0
 
 android.permissions = INTERNET,SEND_SMS,CALL_PHONE,QUERY_ALL_PACKAGES,VIBRATE,ACTIVITY_RECOGNITION,ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION,POST_NOTIFICATIONS
