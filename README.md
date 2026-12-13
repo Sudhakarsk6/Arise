@@ -1,4 +1,4 @@
-# Arise v0.2 (MyLife AI)
+# Arise v0.3 (MyLife AI)
 
 Personal automation, tracking, finance and AI assistant. One Python/Kivy code base for Android (APK) and Windows/macOS/Linux.
 
@@ -13,3 +13,8 @@ Docs: [docs/INSTALL.md](docs/INSTALL.md) | [docs/DEPLOY.md](docs/DEPLOY.md) | [d
 
 Build: push to `main` -> GitHub Actions runs tests, builds the APK and publishes it under **Releases**.
 Tests: `pip install pytest pyaes certifi && python -m pytest -q tests`
+
+## v0.3: redesigned screens (see Preview v2)
+Splash (2 s, fades out) -> Login (live clock, location, weather, tech news, pending tasks, PIN / fingerprint / face) ->
+Home dashboard (daily progress, streak, tasks, finance, notifications, quick access, automation icons) with a 5-tab
+bar: Home, Habits, Automation, Finance, Profile. Dark and light theme (Profile > Theme, applies on next start).
